@@ -492,6 +492,12 @@
       (when (and @canvas-init? hover-grid?)
         (wasm.api/show-grid @hover-top-frame-id)))
 
+    ;; Ruler guides: push the page guides to the render engine whenever they
+    ;; change or their visibility toggles. When hidden we send an empty set.
+    (mf/with-effect [@canvas-init? guides show-rulers? show-grids?]
+      (when @canvas-init?
+        (wasm.api/set-guides (if (and show-rulers? show-grids?) guides {}))))
+
     (hooks/setup-dom-events zoom disable-paste-ref in-viewport-ref read-only? drawing-tool path-drawing?)
     (hooks/setup-viewport-size vport viewport-ref)
     (hooks/setup-cursor cursor alt? mod? space? panning drawing-tool path-drawing? path-editing? z? read-only?)
@@ -784,11 +790,15 @@
            :offset-y offset-y
            :show-rulers show-rulers?}])
 
+       ;; NOTE: ruler guides are being migrated to the WASM render engine.
+       ;; The SVG-overlay rendering is temporarily disabled while we implement
+       ;; the new path.
        (when (and show-rulers? show-grids?)
          [:> guides/viewport-guides*
           {:zoom zoom
            :vbox vbox
-           :guides guides
+           ;;             :guides guides
+           :guides #{}
            :hover-frame guide-frame
            :disabled-guides disabled-guides?
            :modifiers wasm-modifiers}])

@@ -1,8 +1,10 @@
 use skia_safe::{self as skia, Color4f};
 
 use super::{RenderState, ShapesPoolRef, SurfaceId};
+use crate::globals::get_ui_state;
 use crate::render::grid_layout;
 use crate::shapes::{Layout, Type};
+pub mod guides;
 
 pub fn render(render_state: &mut RenderState, shapes: ShapesPoolRef) {
     let canvas = render_state.surfaces.canvas(SurfaceId::UI);
@@ -59,6 +61,10 @@ pub fn render(render_state: &mut RenderState, shapes: ShapesPoolRef) {
             );
         }
     }
+
+    // TODO: pass guides data here
+    let (horizontal, vertical) = get_ui_state().guides();
+    guides::render(canvas, zoom, viewbox.area, horizontal, vertical);
 
     canvas.restore();
 
