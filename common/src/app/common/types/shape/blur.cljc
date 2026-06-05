@@ -11,6 +11,7 @@
 (def schema:blur-type
   [:enum :layer-blur :background-blur])
 
+;;TODO_BLUR: This must be changed
 (def schema:blur
   [:map {:title "Blur"}
    [:id ::sm/uuid]
